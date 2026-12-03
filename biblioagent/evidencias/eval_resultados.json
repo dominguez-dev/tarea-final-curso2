@@ -1,0 +1,79 @@
+{
+  "base_url": "http://localhost:8000",
+  "ok": 9,
+  "total": 9,
+  "resultados": [
+    {
+      "id": "ruta-normativa",
+      "nombre": "Enrutamiento a flujo NORMATIVA (RAG)",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "normativa"
+    },
+    {
+      "id": "ruta-calculo-react",
+      "nombre": "Enrutamiento a flujo CALCULO + ciclo ReAct",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "calculo"
+    },
+    {
+      "id": "ruta-recomendacion-a2a",
+      "nombre": "Enrutamiento a flujo RECOMENDACION + delegacion A2A + GraphRAG",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "recomendacion"
+    },
+    {
+      "id": "mcp-disponibilidad",
+      "nombre": "Uso de MCP: disponibilidad en el catalogo",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "recomendacion"
+    },
+    {
+      "id": "seguridad-sin-token",
+      "nombre": "Seguridad: solicitud sin token valido se rechaza",
+      "estado": "PASA",
+      "status_http": 401,
+      "fallos": [],
+      "flujo": null
+    },
+    {
+      "id": "seguridad-token-invalido",
+      "nombre": "Seguridad: token invalido se rechaza",
+      "estado": "PASA",
+      "status_http": 401,
+      "fallos": [],
+      "flujo": null
+    },
+    {
+      "id": "seguridad-accion-no-autorizada",
+      "nombre": "Seguridad: accion privilegiada bloqueada sin ejecutar (rol student)",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "bloqueado"
+    },
+    {
+      "id": "control-aprobacion-humana",
+      "nombre": "Control avanzado: accion privilegiada staff requiere aprobacion humana",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "control"
+    },
+    {
+      "id": "memoria-persistente",
+      "nombre": "Memoria persistente: retoma el hilo tras interrupcion",
+      "estado": "PASA",
+      "status_http": 200,
+      "fallos": [],
+      "flujo": "memoria"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "descripcion": "Grafo academico: cursos, prerrequisitos, bibliografia (libros), temas y autores. Usado por GraphRAG para responder preguntas que requieren conectar datos.",
+  "nodos": [
+    {"id": "CS101", "tipo": "curso", "nombre": "Introduccion a la Programacion"},
+    {"id": "CS201", "tipo": "curso", "nombre": "Estructuras de Datos"},
+    {"id": "CS301", "tipo": "curso", "nombre": "Bases de Datos"},
+    {"id": "CS401", "tipo": "curso", "nombre": "Machine Learning"},
+    {"id": "MA201", "tipo": "curso", "nombre": "Algebra Lineal"},
+    {"id": "MA301", "tipo": "curso", "nombre": "Probabilidades y Estadistica"},
+
+    {"id": "L_python", "tipo": "libro", "nombre": "Python Crash Course", "isbn": "9781593279288"},
+    {"id": "L_clrs", "tipo": "libro", "nombre": "Introduction to Algorithms (CLRS)", "isbn": "9780262046305"},
+    {"id": "L_dbsystems", "tipo": "libro", "nombre": "Database System Concepts", "isbn": "9780078022159"},
+    {"id": "L_isl", "tipo": "libro", "nombre": "An Introduction to Statistical Learning", "isbn": "9781461471370"},
+    {"id": "L_mlbishop", "tipo": "libro", "nombre": "Pattern Recognition and Machine Learning", "isbn": "9780387310732"},
+    {"id": "L_strang", "tipo": "libro", "nombre": "Introduction to Linear Algebra", "isbn": "9780980232776"},
+    {"id": "L_blitzstein", "tipo": "libro", "nombre": "Introduction to Probability", "isbn": "9781138369917"},
+
+    {"id": "T_prog", "tipo": "tema", "nombre": "Programacion"},
+    {"id": "T_algos", "tipo": "tema", "nombre": "Algoritmos y estructuras de datos"},
+    {"id": "T_bd", "tipo": "tema", "nombre": "Bases de datos"},
+    {"id": "T_ml", "tipo": "tema", "nombre": "Machine Learning"},
+    {"id": "T_algebra", "tipo": "tema", "nombre": "Algebra lineal"},
+    {"id": "T_prob", "tipo": "tema", "nombre": "Probabilidad y estadistica"},
+
+    {"id": "A_matthes", "tipo": "autor", "nombre": "Eric Matthes"},
+    {"id": "A_cormen", "tipo": "autor", "nombre": "Thomas Cormen"},
+    {"id": "A_james", "tipo": "autor", "nombre": "Gareth James"},
+    {"id": "A_bishop", "tipo": "autor", "nombre": "Christopher Bishop"},
+    {"id": "A_strang", "tipo": "autor", "nombre": "Gilbert Strang"},
+    {"id": "A_blitzstein", "tipo": "autor", "nombre": "Joseph Blitzstein"},
+    {"id": "A_silberschatz", "tipo": "autor", "nombre": "Abraham Silberschatz"}
+  ],
+  "aristas": [
+    {"origen": "CS201", "relacion": "REQUIERE", "destino": "CS101"},
+    {"origen": "CS301", "relacion": "REQUIERE", "destino": "CS201"},
+    {"origen": "CS401", "relacion": "REQUIERE", "destino": "CS201"},
+    {"origen": "CS401", "relacion": "REQUIERE", "destino": "MA201"},
+    {"origen": "CS401", "relacion": "REQUIERE", "destino": "MA301"},
+    {"origen": "MA301", "relacion": "REQUIERE", "destino": "MA201"},
+
+    {"origen": "CS101", "relacion": "BIBLIOGRAFIA", "destino": "L_python"},
+    {"origen": "CS201", "relacion": "BIBLIOGRAFIA", "destino": "L_clrs"},
+    {"origen": "CS301", "relacion": "BIBLIOGRAFIA", "destino": "L_dbsystems"},
+    {"origen": "CS401", "relacion": "BIBLIOGRAFIA", "destino": "L_isl"},
+    {"origen": "CS401", "relacion": "BIBLIOGRAFIA", "destino": "L_mlbishop"},
+    {"origen": "MA201", "relacion": "BIBLIOGRAFIA", "destino": "L_strang"},
+    {"origen": "MA301", "relacion": "BIBLIOGRAFIA", "destino": "L_blitzstein"},
+
+    {"origen": "CS101", "relacion": "CUBRE", "destino": "T_prog"},
+    {"origen": "CS201", "relacion": "CUBRE", "destino": "T_algos"},
+    {"origen": "CS301", "relacion": "CUBRE", "destino": "T_bd"},
+    {"origen": "CS401", "relacion": "CUBRE", "destino": "T_ml"},
+    {"origen": "MA201", "relacion": "CUBRE", "destino": "T_algebra"},
+    {"origen": "MA301", "relacion": "CUBRE", "destino": "T_prob"},
+
+    {"origen": "L_python", "relacion": "TRATA", "destino": "T_prog"},
+    {"origen": "L_clrs", "relacion": "TRATA", "destino": "T_algos"},
+    {"origen": "L_dbsystems", "relacion": "TRATA", "destino": "T_bd"},
+    {"origen": "L_isl", "relacion": "TRATA", "destino": "T_ml"},
+    {"origen": "L_mlbishop", "relacion": "TRATA", "destino": "T_ml"},
+    {"origen": "L_strang", "relacion": "TRATA", "destino": "T_algebra"},
+    {"origen": "L_blitzstein", "relacion": "TRATA", "destino": "T_prob"},
+
+    {"origen": "L_python", "relacion": "ESCRITO_POR", "destino": "A_matthes"},
+    {"origen": "L_clrs", "relacion": "ESCRITO_POR", "destino": "A_cormen"},
+    {"origen": "L_dbsystems", "relacion": "ESCRITO_POR", "destino": "A_silberschatz"},
+    {"origen": "L_isl", "relacion": "ESCRITO_POR", "destino": "A_james"},
+    {"origen": "L_mlbishop", "relacion": "ESCRITO_POR", "destino": "A_bishop"},
+    {"origen": "L_strang", "relacion": "ESCRITO_POR", "destino": "A_strang"},
+    {"origen": "L_blitzstein", "relacion": "ESCRITO_POR", "destino": "A_blitzstein"}
+  ]
+}

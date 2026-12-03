@@ -1,0 +1,5 @@
+proveedor usado: offline
+intentos fallidos:
+  - anthropic:claude-sonnet-4-5 -> RuntimeError: FORCE_LLM_FAILURE activo: fallo simulado del LLM primario.
+  - anthropic:claude-3-5-haiku-latest -> RuntimeError: FORCE_LLM_FAILURE activo: fallo simulado del LLM primario.
+respuesta OK: True

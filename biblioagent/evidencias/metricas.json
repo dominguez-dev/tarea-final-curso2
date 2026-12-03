@@ -1,0 +1,19 @@
+{
+    "total_requests": 5,
+    "por_flujo": {
+        "normativa": 3,
+        "calculo": 1,
+        "recomendacion": 1
+    },
+    "por_resultado": {
+        "Segun la informacion": 3,
+        "Multa por 5 dia(s) d": 1,
+        "Para 'Machine Learni": 1
+    },
+    "latencia_prom_ms": 11.8,
+    "latencia_p95_ms": 38.5,
+    "errores": 0,
+    "cache_hits": 1,
+    "cache_misses": 2,
+    "costo_estimado_tokens": 0
+}

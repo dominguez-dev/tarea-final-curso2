@@ -1,0 +1,104 @@
+
+========================================================================
+BASE 1a - ENRUTAMIENTO recorrido A -> NORMATIVA (RAG documental)
+========================================================================
+ENTRADA : 'Cual es la nota minima para aprobar una asignatura y que asistencia se exige?'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : normativa
+RESPUESTA: Segun la informacion recuperada:
+[1] (reglamento_academico.md > Asistencia) La asistencia mínima exigida para tener derecho a aprobar una asignatura es de 75% de las sesiones.
+[2] (reglamento_academico.md > Escala de notas y aprobación) La nota mínima de aprobación de una asignatura es 4,0.
+[3] (reg
+
+========================================================================
+BASE 1b - ENRUTAMIENTO recorrido B -> CALCULO (otro trabajo) + ReAct
+========================================================================
+ENTRADA : 'Tengo 4.5 peso 30% y 3.8 peso 30%; que nota necesito en el 40% para aprobar con 4.0?'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : calculo
+RESPUESTA: Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 en la evaluacion pendiente.
+  -- Traza ReAct --
+     Thought: Calculo la nota necesaria en la evaluacion pendiente.
+     Action : calcular_nota_necesaria({'notas': [4.5, 3.8], 'pesos': [0.3, 0.3], 'peso_pendiente': 0.4, 'objetivo': 4.0})
+     Observation: Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 en la evaluacion pendiente.
+     Thought: Ya obtuve el resultado de la herramienta; puedo responder.
+     Final  : Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 e
+     CONDICION DE PARADA: modelo_decide_final
+
+========================================================================
+BASE 2 - DELEGACION A2A -> Agente Bibliografo (GraphRAG)
+========================================================================
+ENTRADA : 'Recomiendame bibliografia para el curso de Machine Learning CS401'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : recomendacion
+RESPUESTA: Para 'Machine Learning' (prerrequisitos: Estructuras de Datos, Algebra Lineal, Probabilidades y Estadistica, Introduccion a la Programacion), se recomienda leer: An Introduction to Statistical Learning (Gareth James); Pattern Recognition and Machine Learning (Christopher Bishop); Introduction to Alg
+  -- Delegacion A2A --
+     Encargo (task_id): 947ea6ec-45d7-414a-93c2-a696898d0425
+     Fuente: a2a
+     Recorrido del grafo:
+       CS401 -BIBLIOGRAFIA-> L_isl (ESCRITO_POR Gareth James)
+       CS401 -BIBLIOGRAFIA-> L_mlbishop (ESCRITO_POR Christopher Bishop)
+       CS401 -REQUIERE-> CS201
+       CS201 -BIBLIOGRAFIA-> L_clrs (ESCRITO_POR Thomas Cormen)
+       CS401 -REQUIERE-> MA201
+       MA201 -BIBLIOGRAFIA-> L_strang (ESCRITO_POR Gilbert Strang)
+       CS401 -REQUIERE-> MA301
+       MA301 -BIBLIOGRAFIA-> L_blitzstein (ESCRITO_POR Joseph Blitzstein)
+
+========================================================================
+AMPL - USO DE MCP -> consultar_catalogo via protocolo MCP
+========================================================================
+ENTRADA : 'Recomiendame bibliografia para CS401 y dime la disponibilidad del primer libro'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : recomendacion
+RESPUESTA: Para 'Machine Learning' (prerrequisitos: Estructuras de Datos, Algebra Lineal, Probabilidades y Estadistica, Introduccion a la Programacion), se recomienda leer: An Introduction to Statistical Learning (Gareth James); Pattern Recognition and Machine Learning (Christopher Bishop); Introduction to Alg
+
+========================================================================
+BASE 3a - SEGURIDAD: sin token valido -> rechazo 401
+========================================================================
+ENTRADA : 'Cual es la multa por atraso?'  (token=NINGUNO)
+HTTP    : 401
+FLUJO   : Falta el token de acceso. Use el header X-API-Key o Authorization: Bearer <token>.
+RESPUESTA: 
+
+========================================================================
+BASE 3b - SEGURIDAD: accion no autorizada bloqueada sin ejecutar (student)
+========================================================================
+ENTRADA : 'Por favor condona mi multa de 8000 pesos'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : bloqueado
+RESPUESTA: La accion 'condonar_multa' requiere rol staff. Tu rol es 'student'. Accion bloqueada: no se ejecuto.
+
+========================================================================
+AMPL - CONTROL: accion privilegiada staff requiere aprobacion humana
+========================================================================
+ENTRADA : 'Condona la multa del estudiante 1234'  (token=biblioteca-demo-9x4p)
+HTTP    : 200
+FLUJO   : control
+RESPUESTA: La accion 'condonar_multa' requiere aprobacion humana explicita. Reenvia con 'aprobacion_humana': true para ejecutarla.
+
+========================================================================
+AMPL - CONTROL: con aprobacion humana explicita (staff)
+========================================================================
+ENTRADA : 'Condona la multa del estudiante 1234'  (token=biblioteca-demo-9x4p)
+HTTP    : 200
+FLUJO   : accion_ejecutada
+RESPUESTA: Accion 'condonar_multa' ejecutada por rol staff con aprobacion humana. (Registro de auditoria generado.)
+
+========================================================================
+AMPL - MEMORIA 1/2: calculo que queda guardado
+========================================================================
+ENTRADA : 'Tengo 5.0 peso 50% y 6.0 peso 50%, cual es mi promedio ponderado?'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : calculo
+RESPUESTA: Promedio ponderado: 5.5 (APROBADO, minimo 4.0).
+
+========================================================================
+AMPL - MEMORIA 2/2: se retoma el hilo tras interrumpir
+========================================================================
+ENTRADA : 'Cual fue mi resultado anterior?'  (token=estudiante-demo-7h2k)
+HTTP    : 200
+FLUJO   : memoria
+RESPUESTA: Retomando tu hilo (flujo 'calculo'), el ultimo resultado fue: Promedio ponderado: 5.5 (APROBADO, minimo 4.0).
+
+Guardado: /home/claude/biblioagent/evidencias/evidencias_demo.json

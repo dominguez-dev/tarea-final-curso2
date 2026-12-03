@@ -1,0 +1,12 @@
+{
+  "descripcion": "Catalogo de ejemplares, expuesto por el servidor MCP como herramienta consultar_catalogo(isbn).",
+  "ejemplares": {
+    "9781593279288": {"titulo": "Python Crash Course", "total": 4, "disponibles": 2, "coleccion": "general"},
+    "9780262046305": {"titulo": "Introduction to Algorithms (CLRS)", "total": 3, "disponibles": 0, "coleccion": "general"},
+    "9780078022159": {"titulo": "Database System Concepts", "total": 2, "disponibles": 1, "coleccion": "general"},
+    "9781461471370": {"titulo": "An Introduction to Statistical Learning", "total": 5, "disponibles": 3, "coleccion": "general"},
+    "9780387310732": {"titulo": "Pattern Recognition and Machine Learning", "total": 1, "disponibles": 0, "coleccion": "reserva"},
+    "9780980232776": {"titulo": "Introduction to Linear Algebra", "total": 3, "disponibles": 2, "coleccion": "general"},
+    "9781138369917": {"titulo": "Introduction to Probability", "total": 2, "disponibles": 1, "coleccion": "general"}
+  }
+}

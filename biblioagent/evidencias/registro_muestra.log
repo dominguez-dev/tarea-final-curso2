@@ -1,0 +1,10 @@
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "accion_ejecutada", "request_id": "89f2c3ee", "accion": "condonar_multa", "rol": "staff", "aprobacion_humana": true}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "consulta_terminada", "request_id": "89f2c3ee", "flujo": "accion_ejecutada", "latencia_ms": 4.1}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "consulta_recibida", "request_id": "40d5bc10", "rol": "student", "session_id": "demo-memoria", "query": "Tengo 5.0 peso 50% y 6.0 peso 50%, cual es mi promedio ponderado?"}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "enrutamiento", "request_id": "40d5bc10", "flujo": "calculo", "proveedor_intent": "offline"}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "react_action", "request_id": "40d5bc10", "paso": 1, "thought": "Es un calculo de promedio ponderado.", "tool": "calcular_promedio_ponderado", "args": {"notas": [5.0, 6.0], "pesos": [0.5, 0.5]}, "observation_error": false, "proveedor": "offline"}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "react_final", "request_id": "40d5bc10", "paso": 2, "parada": "modelo_decide_final", "proveedor": "offline"}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "consulta_terminada", "request_id": "40d5bc10", "flujo": "calculo", "latencia_ms": 3.5}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "consulta_recibida", "request_id": "ec1bd5a6", "rol": "student", "session_id": "demo-memoria", "query": "Cual fue mi resultado anterior?"}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "flujo_memoria", "request_id": "ec1bd5a6", "recupero": true}
+{"ts": "2026-11-30T19:29:17", "nivel": "INFO", "evento": "consulta_terminada", "request_id": "ec1bd5a6", "flujo": "memoria", "latencia_ms": 3.9}

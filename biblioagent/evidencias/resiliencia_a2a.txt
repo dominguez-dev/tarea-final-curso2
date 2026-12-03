@@ -1,0 +1,3 @@
+fuente A2A: fallback_local
+error_a2a: ConnectError: [Errno 111] Connection refused
+respuesta OK: Para 'Machine Learning' (prerrequisitos: Estructuras de Datos, Algebra Lineal, Probabilida

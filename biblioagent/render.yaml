@@ -1,0 +1,42 @@
+# Blueprint de despliegue en Render (dos servicios web con Docker).
+# 1) Suba el repo a GitHub.  2) En Render: New > Blueprint y apunte a este repo.
+# 3) Complete las variables marcadas (sync: false) en el panel de Render.
+# 4) Copie la URL publica del especialista en SPECIALIST_URL del principal.
+services:
+  - type: web
+    name: asistente-especialista
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: uvicorn specialist.bibliografo:app --host 0.0.0.0 --port $PORT
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: A2A_INTERNAL_TOKEN
+        sync: false          # definir el mismo valor que en el principal
+      - key: GRAFO_PATH
+        value: data/grafo/academico.json
+
+  - type: web
+    name: asistente-principal
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_MODE
+        value: anthropic
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MODEL_PRIMARY
+        value: claude-sonnet-4-5
+      - key: MODEL_FALLBACK
+        value: claude-3-5-haiku-latest
+      - key: API_TOKENS
+        sync: false          # tokens de acceso (token:rol,token:rol)
+      - key: A2A_INTERNAL_TOKEN
+        sync: false          # mismo valor que el especialista
+      - key: SPECIALIST_URL
+        sync: false          # URL publica del especialista, ej: https://asistente-especialista.onrender.com
+      - key: FORCE_LLM_FAILURE
+        value: "0"

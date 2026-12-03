@@ -1,0 +1,28 @@
+# Levanta el sistema completo: agente principal + agente especialista A2A.
+# Uso:  docker compose up --build
+services:
+  especialista:
+    build: .
+    command: sh -c "uvicorn specialist.bibliografo:app --host 0.0.0.0 --port 8001"
+    environment:
+      - A2A_INTERNAL_TOKEN=${A2A_INTERNAL_TOKEN:-a2a-interno-demo-5m8q}
+      - GRAFO_PATH=data/grafo/academico.json
+    ports:
+      - "8001:8001"
+
+  principal:
+    build: .
+    command: sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      - LLM_MODE=${LLM_MODE:-offline}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - MODEL_PRIMARY=${MODEL_PRIMARY:-claude-sonnet-4-5}
+      - MODEL_FALLBACK=${MODEL_FALLBACK:-claude-3-5-haiku-latest}
+      - API_TOKENS=${API_TOKENS:-estudiante-demo-7h2k:student,biblioteca-demo-9x4p:staff}
+      - A2A_INTERNAL_TOKEN=${A2A_INTERNAL_TOKEN:-a2a-interno-demo-5m8q}
+      - SPECIALIST_URL=http://especialista:8001
+      - FORCE_LLM_FAILURE=${FORCE_LLM_FAILURE:-0}
+    depends_on:
+      - especialista
+    ports:
+      - "8000:8000"

@@ -1,0 +1,8 @@
+Comparacion de rendimiento contra http://localhost:8000
+Consulta: Cuantas veces puedo renovar un prestamo de la coleccion general?
+
+1a llamada (cache miss):    59.2 ms
+2a llamada (cache hit):    25.2 ms
+
+Mejora de latencia: 57.5%
+Misma respuesta (sin perder calidad): True

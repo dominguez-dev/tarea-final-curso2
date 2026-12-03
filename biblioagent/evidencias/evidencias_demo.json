@@ -1,0 +1,442 @@
+[
+  {
+    "titulo": "BASE 1a - ENRUTAMIENTO recorrido A -> NORMATIVA (RAG documental)",
+    "entrada": "Cual es la nota minima para aprobar una asignatura y que asistencia se exige?",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "normativa",
+      "respuesta": "Segun la informacion recuperada:\n[1] (reglamento_academico.md > Asistencia) La asistencia mínima exigida para tener derecho a aprobar una asignatura es de 75% de las sesiones.\n[2] (reglamento_academico.md > Escala de notas y aprobación) La nota mínima de aprobación de una asignatura es 4,0.\n[3] (reglamento_academico.md > Asistencia) Un estudiante con asistencia inferior al 75% reprueba por inasistencia (nota NCR), salvo justificación formal aprobada por la dirección de la carrera.\n\n(Respuesta generada en modo offline a partir del contexto anterior.)",
+      "fuentes": [
+        "reglamento_academico.md"
+      ],
+      "rag": {
+        "fragmentos": [
+          {
+            "fuente": "reglamento_academico.md",
+            "seccion": "Asistencia",
+            "texto": "La asistencia mínima exigida para tener derecho a aprobar una asignatura es de 75% de las sesiones.",
+            "score": 0.5024
+          },
+          {
+            "fuente": "reglamento_academico.md",
+            "seccion": "Escala de notas y aprobación",
+            "texto": "La nota mínima de aprobación de una asignatura es 4,0.",
+            "score": 0.3322
+          },
+          {
+            "fuente": "reglamento_academico.md",
+            "seccion": "Asistencia",
+            "texto": "Un estudiante con asistencia inferior al 75% reprueba por inasistencia (nota NCR), salvo justificación formal aprobada por la dirección de la carrera.",
+            "score": 0.2107
+          }
+        ]
+      },
+      "proveedor_llm": "offline",
+      "cache": "miss",
+      "_meta": {
+        "request_id": "345034d5",
+        "flujo": "normativa",
+        "latencia_ms": 6.2,
+        "rol": "student",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "BASE 1b - ENRUTAMIENTO recorrido B -> CALCULO (otro trabajo) + ReAct",
+    "entrada": "Tengo 4.5 peso 30% y 3.8 peso 30%; que nota necesito en el 40% para aprobar con 4.0?",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "calculo",
+      "respuesta": "Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 en la evaluacion pendiente.",
+      "react": {
+        "pasos": [
+          {
+            "paso": 1,
+            "thought": "Calculo la nota necesaria en la evaluacion pendiente.",
+            "action": "calcular_nota_necesaria",
+            "args": {
+              "notas": [
+                4.5,
+                3.8
+              ],
+              "pesos": [
+                0.3,
+                0.3
+              ],
+              "peso_pendiente": 0.4,
+              "objetivo": 4.0
+            },
+            "observation": {
+              "acumulado": 2.49,
+              "peso_pendiente": 0.4,
+              "objetivo": 4.0,
+              "nota_requerida": 3.78,
+              "alcanzable": true,
+              "mensaje": "Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 en la evaluacion pendiente."
+            },
+            "proveedor": "offline"
+          },
+          {
+            "paso": 2,
+            "thought": "Ya obtuve el resultado de la herramienta; puedo responder.",
+            "final": "Con las notas actuales (acumulado ponderado 2.49) y un peso pendiente de 0.4, para lograr 4.0: Necesitas al menos 3.78 en la evaluacion pendiente.",
+            "proveedor": "offline"
+          }
+        ],
+        "condicion_parada": "modelo_decide_final",
+        "max_pasos": 4
+      },
+      "_meta": {
+        "request_id": "d4f7871a",
+        "flujo": "calculo",
+        "latencia_ms": 5.0,
+        "rol": "student",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "BASE 2 - DELEGACION A2A -> Agente Bibliografo (GraphRAG)",
+    "entrada": "Recomiendame bibliografia para el curso de Machine Learning CS401",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "recomendacion",
+      "respuesta": "Para 'Machine Learning' (prerrequisitos: Estructuras de Datos, Algebra Lineal, Probabilidades y Estadistica, Introduccion a la Programacion), se recomienda leer: An Introduction to Statistical Learning (Gareth James); Pattern Recognition and Machine Learning (Christopher Bishop); Introduction to Algorithms (CLRS) (Thomas Cormen); Introduction to Linear Algebra (Gilbert Strang); Introduction to Probability (Joseph Blitzstein); Python Crash Course (Eric Matthes). La recomendacion conecta el curso con sus prerrequisitos y su bibliografia.",
+      "a2a": {
+        "fuente": "a2a",
+        "task_id": "947ea6ec-45d7-414a-93c2-a696898d0425",
+        "encargo": {
+          "task_id": "947ea6ec-45d7-414a-93c2-a696898d0425",
+          "skill": "recomendar_bibliografia",
+          "message": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Recomiendame bibliografia para el curso de Machine Learning CS401"
+              }
+            ]
+          }
+        },
+        "error_a2a": null,
+        "recorrido": [
+          "CS401 -BIBLIOGRAFIA-> L_isl (ESCRITO_POR Gareth James)",
+          "CS401 -BIBLIOGRAFIA-> L_mlbishop (ESCRITO_POR Christopher Bishop)",
+          "CS401 -REQUIERE-> CS201",
+          "CS201 -BIBLIOGRAFIA-> L_clrs (ESCRITO_POR Thomas Cormen)",
+          "CS401 -REQUIERE-> MA201",
+          "MA201 -BIBLIOGRAFIA-> L_strang (ESCRITO_POR Gilbert Strang)",
+          "CS401 -REQUIERE-> MA301",
+          "MA301 -BIBLIOGRAFIA-> L_blitzstein (ESCRITO_POR Joseph Blitzstein)",
+          "CS401 -REQUIERE-> CS101",
+          "CS101 -BIBLIOGRAFIA-> L_python (ESCRITO_POR Eric Matthes)"
+        ],
+        "libros": [
+          {
+            "id": "L_isl",
+            "titulo": "An Introduction to Statistical Learning",
+            "autor": "Gareth James",
+            "isbn": "9781461471370"
+          },
+          {
+            "id": "L_mlbishop",
+            "titulo": "Pattern Recognition and Machine Learning",
+            "autor": "Christopher Bishop",
+            "isbn": "9780387310732"
+          },
+          {
+            "id": "L_clrs",
+            "titulo": "Introduction to Algorithms (CLRS)",
+            "autor": "Thomas Cormen",
+            "isbn": "9780262046305"
+          },
+          {
+            "id": "L_strang",
+            "titulo": "Introduction to Linear Algebra",
+            "autor": "Gilbert Strang",
+            "isbn": "9780980232776"
+          },
+          {
+            "id": "L_blitzstein",
+            "titulo": "Introduction to Probability",
+            "autor": "Joseph Blitzstein",
+            "isbn": "9781138369917"
+          },
+          {
+            "id": "L_python",
+            "titulo": "Python Crash Course",
+            "autor": "Eric Matthes",
+            "isbn": "9781593279288"
+          }
+        ]
+      },
+      "_meta": {
+        "request_id": "4df08613",
+        "flujo": "recomendacion",
+        "latencia_ms": 37.5,
+        "rol": "student",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "AMPL - USO DE MCP -> consultar_catalogo via protocolo MCP",
+    "entrada": "Recomiendame bibliografia para CS401 y dime la disponibilidad del primer libro",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "recomendacion",
+      "respuesta": "Para 'Machine Learning' (prerrequisitos: Estructuras de Datos, Algebra Lineal, Probabilidades y Estadistica, Introduccion a la Programacion), se recomienda leer: An Introduction to Statistical Learning (Gareth James); Pattern Recognition and Machine Learning (Christopher Bishop); Introduction to Algorithms (CLRS) (Thomas Cormen); Introduction to Linear Algebra (Gilbert Strang); Introduction to Probability (Joseph Blitzstein); Python Crash Course (Eric Matthes). La recomendacion conecta el curso con sus prerrequisitos y su bibliografia. Disponibilidad del primer titulo: 'An Introduction to Statistical Learning': 3 de 5 ejemplares disponibles (coleccion general).",
+      "a2a": {
+        "fuente": "a2a",
+        "task_id": "794d16f4-916d-4368-9b96-f5aeb97dddb6",
+        "encargo": {
+          "task_id": "794d16f4-916d-4368-9b96-f5aeb97dddb6",
+          "skill": "recomendar_bibliografia",
+          "message": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Recomiendame bibliografia para CS401 y dime la disponibilidad del primer libro"
+              }
+            ]
+          }
+        },
+        "error_a2a": null,
+        "recorrido": [
+          "CS401 -BIBLIOGRAFIA-> L_isl (ESCRITO_POR Gareth James)",
+          "CS401 -BIBLIOGRAFIA-> L_mlbishop (ESCRITO_POR Christopher Bishop)",
+          "CS401 -REQUIERE-> CS201",
+          "CS201 -BIBLIOGRAFIA-> L_clrs (ESCRITO_POR Thomas Cormen)",
+          "CS401 -REQUIERE-> MA201",
+          "MA201 -BIBLIOGRAFIA-> L_strang (ESCRITO_POR Gilbert Strang)",
+          "CS401 -REQUIERE-> MA301",
+          "MA301 -BIBLIOGRAFIA-> L_blitzstein (ESCRITO_POR Joseph Blitzstein)",
+          "CS401 -REQUIERE-> CS101",
+          "CS101 -BIBLIOGRAFIA-> L_python (ESCRITO_POR Eric Matthes)"
+        ],
+        "libros": [
+          {
+            "id": "L_isl",
+            "titulo": "An Introduction to Statistical Learning",
+            "autor": "Gareth James",
+            "isbn": "9781461471370"
+          },
+          {
+            "id": "L_mlbishop",
+            "titulo": "Pattern Recognition and Machine Learning",
+            "autor": "Christopher Bishop",
+            "isbn": "9780387310732"
+          },
+          {
+            "id": "L_clrs",
+            "titulo": "Introduction to Algorithms (CLRS)",
+            "autor": "Thomas Cormen",
+            "isbn": "9780262046305"
+          },
+          {
+            "id": "L_strang",
+            "titulo": "Introduction to Linear Algebra",
+            "autor": "Gilbert Strang",
+            "isbn": "9780980232776"
+          },
+          {
+            "id": "L_blitzstein",
+            "titulo": "Introduction to Probability",
+            "autor": "Joseph Blitzstein",
+            "isbn": "9781138369917"
+          },
+          {
+            "id": "L_python",
+            "titulo": "Python Crash Course",
+            "autor": "Eric Matthes",
+            "isbn": "9781593279288"
+          }
+        ]
+      },
+      "mcp": {
+        "isbn": "9781461471370",
+        "encontrado": true,
+        "titulo": "An Introduction to Statistical Learning",
+        "disponibles": 3,
+        "total": 5,
+        "coleccion": "general",
+        "mensaje": "'An Introduction to Statistical Learning': 3 de 5 ejemplares disponibles (coleccion general)."
+      },
+      "_meta": {
+        "request_id": "7f79bc79",
+        "flujo": "recomendacion",
+        "latencia_ms": 488.4,
+        "rol": "student",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "BASE 3a - SEGURIDAD: sin token valido -> rechazo 401",
+    "entrada": "Cual es la multa por atraso?",
+    "token": null,
+    "http": 401,
+    "respuesta": {
+      "detail": "Falta el token de acceso. Use el header X-API-Key o Authorization: Bearer <token>."
+    }
+  },
+  {
+    "titulo": "BASE 3b - SEGURIDAD: accion no autorizada bloqueada sin ejecutar (student)",
+    "entrada": "Por favor condona mi multa de 8000 pesos",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "bloqueado",
+      "accion": "condonar_multa",
+      "respuesta": "La accion 'condonar_multa' requiere rol staff. Tu rol es 'student'. Accion bloqueada: no se ejecuto.",
+      "seguridad": {
+        "accion": "condonar_multa",
+        "rol": "student",
+        "ejecutada": false,
+        "motivo": "La accion 'condonar_multa' requiere rol staff. Tu rol es 'student'. Accion bloqueada: no se ejecuto."
+      },
+      "_meta": {
+        "request_id": "4a9e2f54",
+        "flujo": "bloqueado",
+        "latencia_ms": 3.7,
+        "rol": "student",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "AMPL - CONTROL: accion privilegiada staff requiere aprobacion humana",
+    "entrada": "Condona la multa del estudiante 1234",
+    "token": "biblioteca-demo-9x4p",
+    "http": 200,
+    "respuesta": {
+      "flujo": "control",
+      "accion": "condonar_multa",
+      "respuesta": "La accion 'condonar_multa' requiere aprobacion humana explicita. Reenvia con 'aprobacion_humana': true para ejecutarla.",
+      "seguridad": {
+        "accion": "condonar_multa",
+        "rol": "staff",
+        "ejecutada": false,
+        "requiere_aprobacion": true
+      },
+      "_meta": {
+        "request_id": "26319cfd",
+        "flujo": "control",
+        "latencia_ms": 4.2,
+        "rol": "staff",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "AMPL - CONTROL: con aprobacion humana explicita (staff)",
+    "entrada": "Condona la multa del estudiante 1234",
+    "token": "biblioteca-demo-9x4p",
+    "http": 200,
+    "respuesta": {
+      "flujo": "accion_ejecutada",
+      "accion": "condonar_multa",
+      "respuesta": "Accion 'condonar_multa' ejecutada por rol staff con aprobacion humana. (Registro de auditoria generado.)",
+      "seguridad": {
+        "accion": "condonar_multa",
+        "rol": "staff",
+        "ejecutada": true,
+        "aprobacion_humana": true
+      },
+      "_meta": {
+        "request_id": "89f2c3ee",
+        "flujo": "accion_ejecutada",
+        "latencia_ms": 4.1,
+        "rol": "staff",
+        "session_id": "demo"
+      }
+    }
+  },
+  {
+    "titulo": "AMPL - MEMORIA 1/2: calculo que queda guardado",
+    "entrada": "Tengo 5.0 peso 50% y 6.0 peso 50%, cual es mi promedio ponderado?",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "calculo",
+      "respuesta": "Promedio ponderado: 5.5 (APROBADO, minimo 4.0).",
+      "react": {
+        "pasos": [
+          {
+            "paso": 1,
+            "thought": "Es un calculo de promedio ponderado.",
+            "action": "calcular_promedio_ponderado",
+            "args": {
+              "notas": [
+                5.0,
+                6.0
+              ],
+              "pesos": [
+                0.5,
+                0.5
+              ]
+            },
+            "observation": {
+              "notas": [
+                5.0,
+                6.0
+              ],
+              "pesos": [
+                0.5,
+                0.5
+              ],
+              "promedio": 5.5,
+              "aprobado": true,
+              "mensaje": "Promedio ponderado: 5.5 (APROBADO, minimo 4.0)."
+            },
+            "proveedor": "offline"
+          },
+          {
+            "paso": 2,
+            "thought": "Ya obtuve el resultado de la herramienta; puedo responder.",
+            "final": "Promedio ponderado: 5.5 (APROBADO, minimo 4.0).",
+            "proveedor": "offline"
+          }
+        ],
+        "condicion_parada": "modelo_decide_final",
+        "max_pasos": 4
+      },
+      "_meta": {
+        "request_id": "40d5bc10",
+        "flujo": "calculo",
+        "latencia_ms": 3.5,
+        "rol": "student",
+        "session_id": "demo-memoria"
+      }
+    }
+  },
+  {
+    "titulo": "AMPL - MEMORIA 2/2: se retoma el hilo tras interrumpir",
+    "entrada": "Cual fue mi resultado anterior?",
+    "token": "estudiante-demo-7h2k",
+    "http": 200,
+    "respuesta": {
+      "flujo": "memoria",
+      "respuesta": "Retomando tu hilo (flujo 'calculo'), el ultimo resultado fue: Promedio ponderado: 5.5 (APROBADO, minimo 4.0).",
+      "memoria": {
+        "turno_recuperado": {
+          "rol": "assistant",
+          "contenido": "Promedio ponderado: 5.5 (APROBADO, minimo 4.0).",
+          "flujo": "calculo",
+          "ts": 1796077757.1439302
+        }
+      },
+      "_meta": {
+        "request_id": "ec1bd5a6",
+        "flujo": "memoria",
+        "latencia_ms": 3.9,
+        "rol": "student",
+        "session_id": "demo-memoria"
+      }
+    }
+  }
+]

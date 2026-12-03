@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2cm 2cm 1.8cm 2cm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1a1a1a;
+         font-size: 11pt; line-height: 1.5; }
+  h1 { font-size: 23pt; margin: 0 0 4pt 0; color: #11324d; }
+  h2 { font-size: 14pt; margin: 20pt 0 6pt 0; color: #11324d;
+       border-bottom: 2px solid #d8e2ec; padding-bottom: 3pt; }
+  h3 { font-size: 12pt; margin: 12pt 0 4pt 0; color: #27496b; }
+  p { margin: 5pt 0; }
+  .sub { color: #5b6b7b; font-size: 11pt; margin: 0; }
+  .portada { margin-top: 10pt; padding: 16pt; background: #f2f6fa;
+             border: 1px solid #d8e2ec; border-radius: 6px; }
+  .tag { display: inline-block; background: #11324d; color: #fff; font-size: 9pt;
+         padding: 2pt 8pt; border-radius: 10px; margin-bottom: 8pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cdd8e3; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+  th { background: #e8eff6; color: #11324d; }
+  code, pre { font-family: "SFMono-Regular", Consolas, monospace; font-size: 9pt; }
+  pre { background: #0f1b2a; color: #e6edf3; padding: 9pt 11pt; border-radius: 5px;
+        white-space: pre-wrap; word-wrap: break-word; }
+  .ok { color: #0a7d33; font-weight: bold; }
+  .muted { color: #5b6b7b; font-size: 9.5pt; }
+  ul { margin: 4pt 0 4pt 0; padding-left: 18pt; }
+  li { margin: 2pt 0; }
+  .nota { font-size: 20pt; color: #0a7d33; font-weight: bold; }
+  .pb { page-break-before: always; }
+  .box { border: 1px solid #cdd8e3; border-radius: 5px; padding: 8pt 11pt; background: #fafcfe; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <div class="tag">CURSO 2 · TAREA FINAL</div>
+  <h1>Asistente Académico</h1>
+  <p class="sub">Sistema multiagente desplegado: enrutamiento, ejecución con herramientas (ReAct) y delegación entre agentes (A2A)</p>
+  <table style="margin-top:12pt; font-size:10pt;">
+    <tr><th style="width:28%">Caso</th><td>Asistente para estudiantes y personal académico de una universidad</td></tr>
+    <tr><th>Integrantes</th><td>__________________________  ·  __________________________</td></tr>
+    <tr><th>Repositorio</th><td>__________________________________________________</td></tr>
+    <tr><th>Servicio desplegado</th><td>__________________________________________________</td></tr>
+    <tr><th>Fecha</th><td>Diciembre de 2026</td></tr>
+  </table>
+</div>
+
+<h2>1. Resumen ejecutivo</h2>
+<p>Se construyó y desplegó un sistema multiagente que atiende solicitudes de un asistente
+académico. Un <strong>agente principal</strong> cumple a la vez los roles de <em>router</em>
+(decide qué flujo ejecutar) y <em>worker</em> (ejecuta el trabajo). Para una familia de
+solicitudes aplica el patrón <strong>ReAct</strong> (razona, usa una herramienta, observa el
+resultado y decide si continúa o responde, con condición de parada explícita). Para otra
+familia <strong>delega</strong> la tarea a un segundo agente especialista mediante un contrato
+<strong>A2A</strong>. El servicio está protegido con autenticación por token y rol, maneja
+fallos con una estrategia de respaldo en cadena, se despliega con Docker y registra cada
+solicitud de forma estructurada.</p>
+<p>Sobre esa base se implementaron ampliaciones: <strong>GraphRAG</strong>, <strong>RAG
+documental</strong>, <strong>uso de MCP</strong>, <strong>memoria persistente</strong>,
+<strong>control con aprobación humana</strong> y <strong>observabilidad/rendimiento</strong>.
+La suite de evaluación automatizada verifica 9 casos y pasa en su totalidad.</p>
+
+<h2>2. Caso, usuarios y alcance</h2>
+<p><strong>Usuarios:</strong> estudiantes y personal académico. <strong>Qué resuelve:</strong>
+dudas de normativa, cálculos académicos y recomendaciones de ruta de estudio.
+<strong>Límites:</strong> responde solo sobre el dominio cargado (normativa de ejemplo y un
+grafo de seis cursos); las acciones privilegiadas (condonar multa, registrar nota) están
+simuladas y controladas.</p>
+
+<h3>Flujos (cada uno ejecuta un trabajo distinto)</h3>
+<table>
+  <tr><th>Flujo</th><th>Qué resuelve</th><th>Cómo trabaja</th><th>Ejemplo</th></tr>
+  <tr><td><strong>normativa</strong></td><td>Reglamento, calendario, biblioteca</td>
+      <td>RAG documental sobre documentos</td><td>"¿Cuál es la nota mínima para aprobar?"</td></tr>
+  <tr><td><strong>calculo</strong></td><td>Notas, promedios, multas, fechas</td>
+      <td>Ciclo ReAct con herramientas</td><td>"¿Qué nota necesito en el 40% para aprobar?"</td></tr>
+  <tr><td><strong>recomendacion</strong></td><td>Qué cursar / qué leer</td>
+      <td>Delegación A2A → especialista con GraphRAG</td><td>"Bibliografía para Machine Learning CS401"</td></tr>
+</table>
+
+<h2>3. Arquitectura</h2>
+<pre>
+                 +-------------------------------------------+
+  Cliente  ----->|  Agente principal (FastAPI, :8000)        |
+  (token)        |  - Seguridad (token + rol)                |
+                 |  - Router (clasifica intencion)           |
+                 |  - Worker ReAct + herramientas            |
+                 |  - RAG documental / Memoria / Metricas    |
+                 +----+----------------+----------------+-----+
+                      | A2A (HTTP)      | MCP (stdio)    | fallback LLM
+                      v                 v                v
+          +--------------------+  +---------------+   primario -> respaldo -> offline
+          | Agente Bibliografo |  | Servidor MCP  |
+          | (FastAPI, :8001)   |  | catalogo      |
+          | GraphRAG (grafo)   |  +---------------+
+          +--------------------+
+</pre>
+<p class="muted">Componentes: agente principal (<code>app/</code>), agente especialista
+(<code>specialist/</code>), servidor MCP (<code>mcp_server/</code>), datos
+(<code>data/</code>), evaluación (<code>eval/</code>).</p>
+
+<div class="pb"></div>
+<h2>4. Cumplimiento de la base obligatoria (3,0 → nota 4,0)</h2>
+<table>
+  <tr><th style="width:9%">Pts</th><th style="width:26%">Criterio</th><th>Cómo se cumple y evidencia</th></tr>
+  <tr><td>1,0</td><td>Agente principal: enrutamiento y ejecución</td>
+    <td>Mismo agente router+worker. Dos solicitudes activan flujos distintos (normativa vs. cálculo).
+        El flujo de cálculo ejecuta un ciclo ReAct: pensamiento → acción (herramienta) → observación →
+        respuesta final, con <strong>condición de parada explícita</strong>.</td></tr>
+  <tr><td>0,5</td><td>Delegación A2A</td>
+    <td>El flujo de recomendación encarga la tarea al Agente Bibliógrafo (<code>POST /a2a/tasks</code>)
+        y usa su resultado. Se observan el encargo, la respuesta del especialista y su uso.</td></tr>
+  <tr><td>0,5</td><td>Seguridad</td>
+    <td>Token obligatorio: una solicitud sin acceso válido se rechaza con HTTP 401. Una acción
+        privilegiada pedida por un rol insuficiente se <strong>bloquea sin ejecutarse</strong>.</td></tr>
+  <tr><td>0,5</td><td>Resiliencia</td>
+    <td>Fallback en cadena del LLM (primario → respaldo → motor offline) y fallback de A2A
+        (si el especialista no responde, ruta local degradada). Errores de herramienta manejados
+        sin bucles infinitos y sin inventar resultados.</td></tr>
+  <tr><td>0,5</td><td>Despliegue</td>
+    <td>Servicio en Docker (Dockerfile + render.yaml) con registro estructurado JSON que vincula
+        cada solicitud (request_id) con el flujo ejecutado y cómo terminó.</td></tr>
+</table>
+
+<h2>5. Ampliaciones (+3,0 → nota 7,0)</h2>
+<p>Se <strong>declaran cuatro</strong> ampliaciones (tope +3,0); las demás quedan implementadas
+como respaldo para mitigar descuentos.</p>
+<table>
+  <tr><th style="width:9%">Pts</th><th style="width:26%">Ampliación</th><th>Prueba</th></tr>
+  <tr><td>+1,0</td><td>GraphRAG</td><td>Pregunta que conecta datos (curso → prerrequisitos →
+      bibliografía); se devuelve el recorrido de relaciones y la respuesta respaldada.</td></tr>
+  <tr><td>+0,5</td><td>RAG documental</td><td>Fragmentos relevantes recuperados, fuentes citadas
+      y uso en la respuesta.</td></tr>
+  <tr><td>+0,5</td><td>Uso de MCP</td><td>Llamada a la herramienta <code>consultar_catalogo</code>
+      por protocolo MCP (stdio), resultado y efecto en la respuesta.</td></tr>
+  <tr><td>+0,5</td><td>Memoria persistente</td><td>Estado guardado en SQLite y reutilizado tras
+      interrumpir el hilo.</td></tr>
+</table>
+<p class="muted"><strong>Respaldo (implementadas, no suman sobre el tope):</strong>
+evaluación avanzada (conjunto de casos versionado y ejecutable) con control de
+<em>aprobación humana</em> que cambia la decisión; y observabilidad/rendimiento
+(comparación antes/después con caché, misma entrada, sin perder calidad).</p>
+
+<div class="pb"></div>
+<h2>6. Evidencias de prueba</h2>
+<p>Capturadas con el sistema en ejecución. Cada evidencia muestra la entrada, la ejecución
+observada y el resultado.</p>
+
+<h3>6.1 Suite de evaluación: <span class="ok">9/9 casos pasan</span></h3>
+<pre>
+[PASA] ruta-normativa                 Enrutamiento a flujo NORMATIVA (RAG)
+[PASA] ruta-calculo-react             Enrutamiento a flujo CALCULO + ciclo ReAct
+[PASA] ruta-recomendacion-a2a         Enrutamiento a RECOMENDACION + A2A + GraphRAG
+[PASA] mcp-disponibilidad             Uso de MCP: disponibilidad en el catalogo
+[PASA] seguridad-sin-token            Solicitud sin token valido se rechaza (401)
+[PASA] seguridad-token-invalido       Token invalido se rechaza (401)
+[PASA] seguridad-accion-no-autorizada Accion privilegiada bloqueada sin ejecutar
+[PASA] control-aprobacion-humana      Aprobacion humana requerida
+[PASA] memoria-persistente            Retoma el hilo tras interrupcion
+Resultado: 9/9 casos pasan.
+</pre>
+
+<h3>6.2 Enrutamiento + ReAct (traza real)</h3>
+<pre>
+paso 1  Thought: Calculo la nota necesaria en la evaluacion pendiente.
+        Action : calcular_nota_necesaria(notas=[4.5,3.8], pesos=[0.3,0.3],
+                                          peso_pendiente=0.4, objetivo=4.0)
+        Observation: nota_requerida=3.78 (alcanzable), acumulado=2.49
+paso 2  Thought: Ya obtuve el resultado; puedo responder.
+        Final  : "...Necesitas al menos 3.78 en la evaluacion pendiente."
+CONDICION DE PARADA: modelo_decide_final   (max_pasos=4)
+</pre>
+
+<h3>6.3 Delegación A2A + GraphRAG (recorrido del grafo)</h3>
+<pre>
+CS401 -BIBLIOGRAFIA-> L_isl (ESCRITO_POR Gareth James)
+CS401 -BIBLIOGRAFIA-> L_mlbishop (ESCRITO_POR Christopher Bishop)
+CS401 -REQUIERE-> CS201 ; CS201 -BIBLIOGRAFIA-> L_clrs (Thomas Cormen)
+CS401 -REQUIERE-> MA201 ; MA201 -BIBLIOGRAFIA-> L_strang (Gilbert Strang)
+CS401 -REQUIERE-> MA301 ; MA301 -BIBLIOGRAFIA-> L_blitzstein (Joseph Blitzstein)
+</pre>
+
+<h3>6.4 Seguridad</h3>
+<ul>
+  <li>Sin token → <strong>HTTP 401</strong> ("Falta el token de acceso…").</li>
+  <li>Token inválido → <strong>HTTP 401</strong> ("Token invalido o no autorizado.").</li>
+  <li>Rol <em>student</em> pide condonar multa → <code>flujo: bloqueado</code>,
+      <code>seguridad.ejecutada = false</code>. La acción no se ejecuta.</li>
+</ul>
+
+<h3>6.5 Resiliencia</h3>
+<div class="box"><strong>Fallback LLM</strong> (con fallo forzado):
+<pre style="margin-top:6pt;">
+proveedor usado: offline
+intentos fallidos:
+  - anthropic:claude-sonnet-4-5       -> RuntimeError: fallo simulado del LLM primario.
+  - anthropic:claude-3-5-haiku-latest -> RuntimeError: fallo simulado del LLM primario.
+respuesta OK: True
+</pre>
+<strong>Fallback A2A</strong> (especialista detenido): <code>a2a.fuente = fallback_local</code>,
+<code>error_a2a = Connection refused</code>, y aun así responde con la ruta de respaldo local.</div>
+
+<h3>6.6 Registro estructurado (despliegue)</h3>
+<pre>
+{"evento":"enrutamiento","request_id":"40d5bc10","flujo":"calculo"}
+{"evento":"react_action","request_id":"40d5bc10","paso":1,"tool":"calcular_promedio_ponderado","observation_error":false}
+{"evento":"react_final","request_id":"40d5bc10","paso":2,"parada":"modelo_decide_final"}
+{"evento":"consulta_terminada","request_id":"40d5bc10","flujo":"calculo","latencia_ms":3.5}
+</pre>
+
+<h3>6.7 Rendimiento / observabilidad</h3>
+<p>Misma entrada con caché: 1.ª llamada (miss) 59,2 ms → 2.ª llamada (hit) 25,2 ms
+(<strong>−57,5 % de latencia</strong>), con respuesta idéntica (sin perder calidad).</p>
+
+<div class="pb"></div>
+<h2>7. Despliegue y acceso</h2>
+<p>Despliegue con Docker en Render (dos servicios web: principal y especialista) mediante el
+blueprint <code>render.yaml</code>. Autenticación por header <code>X-API-Key</code> o
+<code>Authorization: Bearer</code>. Las credenciales de prueba se comparten por el canal de
+entrega y no se incluyen en el repositorio.</p>
+<p><strong>Variables de entorno</strong> (sin secretos en el repo): modo del LLM y clave,
+modelos primario/respaldo, tokens de acceso por rol, token interno A2A, URL del especialista,
+timeouts y rutas de datos.</p>
+
+<h2>8. Cómo reproducir</h2>
+<pre>
+# Local
+pip install -r requirements.txt
+uvicorn specialist.bibliografo:app --port 8001 &
+uvicorn app.main:app --port 8000
+# Pruebas
+pytest -q
+BASE_URL=http://localhost:8000 python eval/run_eval.py
+BASE_URL=http://localhost:8000 python scripts/demo.py
+</pre>
+
+<h2>9. Nota esperada</h2>
+<div class="box">
+  <table>
+    <tr><th>Concepto</th><th>Puntos</th></tr>
+    <tr><td>Nota inicial</td><td>1,0</td></tr>
+    <tr><td>Base obligatoria completa</td><td>+3,0</td></tr>
+    <tr><td>Ampliaciones declaradas (GraphRAG, RAG, MCP, Memoria)</td><td>+3,0</td></tr>
+    <tr><th>Total</th><th><span class="nota">7,0</span></th></tr>
+  </table>
+</div>
+
+<p class="muted" style="margin-top:14pt;">Documento generado como informe de la tarea final.
+Detalle técnico en el repositorio: README.md, docs/ARQUITECTURA.md, docs/GUIA_ENTREGA.md y
+docs/EVIDENCIAS.md.</p>
+
+</body>
+</html>
