@@ -1,0 +1,52 @@
+{
+  "name": "Agente Tramites A2A (n8n)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tramite-a2a",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook A2A",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [260, 300],
+      "webhookId": "tramite-a2a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recibe el encargo A2A del agente principal y resuelve un tramite academico.\nconst body = ($input.first().json.body) || {};\nconst parts = ((body.message || {}).parts) || [{}];\nconst texto = (parts[0] && parts[0].text) ? String(parts[0].text) : '';\nconst t = texto.toLowerCase();\n\nlet tipo = 'certificado_alumno_regular';\nlet documentos = ['Cedula de identidad vigente'];\nlet dias = 3;\n\nif (t.includes('beca')) {\n  tipo = 'postulacion_beca';\n  documentos = ['Informe socioeconomico', 'Certificado de notas'];\n  dias = 10;\n} else if (t.includes('egreso') || t.includes('titulo') || t.includes('titulaci')) {\n  tipo = 'certificado_de_egreso';\n  documentos = ['Malla curricular aprobada', 'Arancel al dia'];\n  dias = 7;\n} else if (t.includes('concentra')) {\n  tipo = 'concentracion_de_notas';\n  documentos = ['Cedula de identidad vigente'];\n  dias = 5;\n}\n\nconst ticket = 'TRM-' + Math.floor(100000 + Math.random() * 900000);\nconst respuesta = `Solicitud de '${tipo}' registrada. Numero de ticket: ${ticket}. ` +\n  `Documentos requeridos: ${documentos.join(', ')}. Plazo estimado: ${dias} dias habiles.`;\n\nreturn [{\n  json: {\n    task_id: body.task_id || null,\n    status: 'completed',\n    artifact: {\n      type: 'tramite_academico',\n      text: respuesta,\n      data: {\n        tipo: tipo,\n        ticket: ticket,\n        documentos_requeridos: documentos,\n        plazo_dias: dias,\n        procesado_por: 'n8n'\n      }\n    }\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Procesar Tramite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Responder A2A",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Webhook A2A": {
+      "main": [[{ "node": "Procesar Tramite", "type": "main", "index": 0 }]]
+    },
+    "Procesar Tramite": {
+      "main": [[{ "node": "Responder A2A", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "pinData": {}
+}

@@ -31,6 +31,11 @@ _PRIV_PATTERNS = {
 }
 _RECALL = ("resultado anterior", "que te pregunte", "qué te pregunté", "lo anterior",
            "ultimo resultado", "último resultado", "continuemos", "seguimos", "mi pregunta anterior")
+# Flujo adicional delegado a n8n por A2A (ampliacion): gestion de tramites.
+_TRAMITE = ("certificado", "constancia", "alumno regular", "concentracion de notas",
+            "concentración de notas", "certificado de egreso", "tramite", "trámite",
+            "quiero solicitar", "necesito solicitar", "postular a la beca", "postulacion de beca",
+            "postulación de beca")
 
 
 class Agent:
@@ -83,6 +88,10 @@ class Agent:
         # 2) Recall de memoria (uso posterior del estado guardado).
         if any(k in query.lower() for k in _RECALL):
             return self._flujo_memoria(session_id, request_id)
+
+        # 2.5) Flujo adicional de tramites, delegado a n8n por A2A (ampliacion).
+        if any(k in query.lower() for k in _TRAMITE):
+            return self._flujo_tramite(query, session_id, request_id)
 
         # 3) Enrutamiento por intencion.
         intent, prov_intent, _ = self.llm.classify_intent(query)
@@ -204,6 +213,19 @@ class Agent:
         if mcp_info is not None:
             resp["mcp"] = mcp_info
         memory.append(session_id, "assistant", respuesta, flujo="recomendacion")
+        return resp
+
+    # ---------------- Flujo adicional: Tramites (A2A con n8n) ----------------
+    def _flujo_tramite(self, query: str, session_id: str, request_id: str) -> dict[str, Any]:
+        deleg = a2a_client.delegar_tramite(query)
+        log_event(logger, "a2a_n8n_delegacion", request_id=request_id,
+                  fuente=deleg["fuente"], task_id=deleg["task_id"],
+                  error=deleg.get("error_n8n") or deleg.get("error"))
+        resp = {"flujo": "tramite", "respuesta": deleg["respuesta"],
+                "n8n": {"fuente": deleg["fuente"], "task_id": deleg["task_id"],
+                        "encargo": deleg["encargo"], "data": deleg.get("data", {}),
+                        "error": deleg.get("error_n8n") or deleg.get("error")}}
+        memory.append(session_id, "assistant", deleg["respuesta"], flujo="tramite")
         return resp
 
     # ---------------- Flujo memoria ----------------

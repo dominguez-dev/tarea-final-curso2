@@ -54,6 +54,11 @@ SPECIALIST_URL = os.getenv("SPECIALIST_URL", "http://localhost:8001").rstrip("/"
 A2A_INTERNAL_TOKEN = os.getenv("A2A_INTERNAL_TOKEN", "a2a-interno-demo-5m8q")
 A2A_TIMEOUT = float(os.getenv("A2A_TIMEOUT", "10"))
 
+# --- Flujo adicional A2A con n8n (ampliacion) ---
+# URL del webhook de produccion del workflow de n8n que actua como agente de tramites.
+N8N_A2A_URL = os.getenv("N8N_A2A_URL", "").rstrip("/")
+N8N_TIMEOUT = float(os.getenv("N8N_TIMEOUT", "15"))
+
 # --- Datos ---
 NORMATIVA_DIR = _path("NORMATIVA_DIR", "data/normativa")
 GRAFO_PATH = _path("GRAFO_PATH", "data/grafo/academico.json")
